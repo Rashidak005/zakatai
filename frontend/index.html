@@ -4,12 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ZakatAI — Transparent AI Charity on Avalanche Fuji</title>
-    <link
-      rel="icon"
-      type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310b981'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-size='36' font-weight='bold' fill='%230b1220'%3EZ%3C/text%3E%3C/svg%3E"
-    />
+    <link rel="icon" type="image/png" href="logo.png" />
     <link rel="stylesheet" href="style.css" />
+    <style>
+      .logo-img {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        object-fit: cover;
+        flex-shrink: 0;
+        display: block;
+      }
+    </style>
     <!-- Load ethers.js v6 from CDN -->
     <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
   </head>
@@ -25,7 +31,7 @@
     <header class="header">
       <div class="container header-inner">
         <div class="brand">
-          <div class="logo-badge">Z</div>
+          <img src="logo.png" alt="ZakatAI logo" class="logo-img" />
           <div>
             <h1>ZakatAI</h1>
             <p class="subtitle">AI-Guided, On-Chain Transparent Charity for Pakistan</p>
