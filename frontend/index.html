@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZakatAI — Transparent AI Charity on Avalanche Fuji</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310b981'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-size='36' font-weight='bold' fill='%230b1220'%3EZ%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <!-- Load ethers.js v6 from CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+  </head>
+  <body>
+    <!-- Top Notice Bar -->
+    <div class="top-banner">
+      <span>Avalanche Fuji Testnet (Chain ID: 43113) — Test AVAX only, no real money.</span>
+      <span class="separator">|</span>
+      <strong>Demo data only, not affiliated with any organization</strong>
+    </div>
+
+    <!-- Header / Wallet Connection -->
+    <header class="header">
+      <div class="container header-inner">
+        <div class="brand">
+          <div class="logo-badge">Z</div>
+          <div>
+            <h1>ZakatAI</h1>
+            <p class="subtitle">AI-Guided, On-Chain Transparent Charity for Pakistan</p>
+          </div>
+        </div>
+
+        <div class="wallet-box">
+          <span id="networkBadge" class="badge badge-muted">Not Connected</span>
+          <span id="walletAddress" class="wallet-address hidden"></span>
+          <button id="connectWalletBtn" class="btn btn-primary">
+            Connect Wallet
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <!-- Friendly Status / Error Alert Banner -->
+      <div id="alertBox" class="alert hidden" role="alert">
+        <span id="alertMessage"></span>
+        <button id="alertCloseBtn" class="alert-close" aria-label="Dismiss">&times;</button>
+      </div>
+
+      <!-- Platform Summary Stats -->
+      <section class="stats-grid" aria-label="Transparency Metrics">
+        <div class="stat-card">
+          <span class="stat-label">Total Donated</span>
+          <strong id="statTotalAvax" class="stat-value">0.0000 AVAX</strong>
+          <span id="statTotalPkr" class="stat-sub">≈ Rs 0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Total Donations</span>
+          <strong id="statDonationCount" class="stat-value">0</strong>
+          <span class="stat-sub">Verified on-chain</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Verified Causes</span>
+          <strong id="statCausesCount" class="stat-value">0</strong>
+          <span class="stat-sub">Active demo causes</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Smart Contract</span>
+          <strong class="stat-value stat-link-wrap">
+            <a id="contractExplorerLink" href="#" target="_blank" rel="noopener noreferrer">
+              View on Snowtrace &nearr;
+            </a>
+          </strong>
+          <span id="contractAddressShort" class="stat-sub">Loading...</span>
+        </div>
+      </section>
+
+      <!-- Main 2-Column Workspace: Donation + AI Guide | Public Causes -->
+      <div class="two-col">
+        <!-- Donation & AI Recommendation Card -->
+        <section class="card" aria-labelledby="donateHeading">
+          <div class="card-header">
+            <h2 id="donateHeading">1. Give Zakat / Sadaqah</h2>
+            <span class="badge badge-emerald">Fuji Testnet</span>
+          </div>
+
+          <div class="form-group">
+            <label for="amountPkrInput">Donation Amount (Pakistani Rupees)</label>
+            <input
+              id="amountPkrInput"
+              type="number"
+              min="1"
+              step="100"
+              value="5000"
+              placeholder="e.g. 5000"
+            />
+            <div id="conversionDisplay" class="conversion-box">
+              Rs 5,000 = about 0.7194 AVAX
+            </div>
+            <p class="helper-note">
+              Test tokens on Fuji, no real money. Exchange rates are demo estimates.
+            </p>
+          </div>
+
+          <div class="form-group">
+            <label for="categorySelect">Preferred Category (Optional for AI)</label>
+            <select id="categorySelect">
+              <option value="">Any category (let AI pick best need)</option>
+              <option value="education">Education</option>
+              <option value="medical">Medical</option>
+              <option value="food">Food</option>
+              <option value="orphan">Orphan Care</option>
+              <option value="water">Clean Water</option>
+            </select>
+          </div>
+
+          <div class="btn-row">
+            <button id="aiSuggestBtn" class="btn btn-secondary" type="button">
+              Get AI Suggestion
+            </button>
+          </div>
+
+          <!-- AI Suggestion Box -->
+          <div id="aiResultBox" class="ai-box hidden">
+            <div class="ai-box-header">
+              <strong id="aiCauseTitle">Recommended Cause</strong>
+              <span id="aiSourceBadge" class="badge badge-ai">AI Suggestion</span>
+            </div>
+            <p id="aiReasonText" class="ai-reason"></p>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="form-group">
+            <label for="causeSelect">Selected Cause</label>
+            <select id="causeSelect">
+              <option value="">Loading causes from blockchain...</option>
+            </select>
+          </div>
+
+          <button id="donateBtn" class="btn btn-primary btn-full" type="button">
+            Donate with Wallet
+          </button>
+
+          <!-- Latest Donation Tx Proof -->
+          <div id="txResultBox" class="tx-box hidden">
+            <p><strong>Donation Confirmed On-Chain!</strong></p>
+            <p class="tx-hash-row">
+              Tx:
+              <a id="txExplorerLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+            </p>
+          </div>
+        </section>
+
+        <!-- Verified Causes Transparency Dashboard -->
+        <section class="card" aria-labelledby="causesHeading">
+          <div class="card-header">
+            <h2 id="causesHeading">2. Verified Causes Dashboard</h2>
+            <button id="refreshBtn" class="btn btn-ghost btn-sm" type="button">
+              Refresh
+            </button>
+          </div>
+          <p class="section-desc">
+            Every rupee/AVAX donated and disbursed is tracked per cause on Avalanche Fuji.
+          </p>
+
+          <div id="causesList" class="causes-list">
+            <div class="skeleton-card" aria-hidden="true">
+              <div class="skeleton-line skeleton-title"></div>
+              <div class="skeleton-grid">
+                <div class="skeleton-box"></div>
+                <div class="skeleton-box"></div>
+                <div class="skeleton-box"></div>
+              </div>
+            </div>
+            <div class="skeleton-card" aria-hidden="true">
+              <div class="skeleton-line skeleton-title"></div>
+              <div class="skeleton-grid">
+                <div class="skeleton-box"></div>
+                <div class="skeleton-box"></div>
+                <div class="skeleton-box"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Owner-Only Admin Disbursement Section (Hidden unless connected as contract owner) -->
+      <section id="adminSection" class="card admin-card hidden" aria-labelledby="adminHeading">
+        <div class="card-header">
+          <h2 id="adminHeading">Admin: Disburse Funds with Proof</h2>
+          <span class="badge badge-warning">Owner Only</span>
+        </div>
+        <p class="section-desc">
+          Release donated funds to the cause's beneficiary test wallet and attach a receipt/report proof hash on-chain.
+        </p>
+
+        <div class="admin-grid">
+          <div class="form-group">
+            <label for="adminCauseSelect">Cause to Disburse</label>
+            <select id="adminCauseSelect"></select>
+            <span id="adminCauseBalance" class="helper-note">Available: 0 AVAX</span>
+          </div>
+
+          <div class="form-group">
+            <label for="adminAmountInput">Amount (AVAX)</label>
+            <div class="input-with-btn">
+              <input
+                id="adminAmountInput"
+                type="number"
+                min="0"
+                step="0.0001"
+                placeholder="e.g. 0.01"
+              />
+              <button id="adminMaxBtn" class="btn btn-ghost btn-sm" type="button">
+                Max
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="adminProofInput">Proof Hash (IPFS / SHA-256 / Receipt ID)</label>
+            <input
+              id="adminProofInput"
+              type="text"
+              placeholder="e.g. ipfs://QmReceiptDemo001"
+            />
+          </div>
+        </div>
+
+        <button id="disburseBtn" class="btn btn-warning" type="button">
+          Disburse Funds On-Chain
+        </button>
+
+        <div id="adminTxResultBox" class="tx-box hidden">
+          <p><strong>Disbursement Recorded On-Chain!</strong></p>
+          <p class="tx-hash-row">
+            Tx:
+            <a id="adminTxExplorerLink" href="#" target="_blank" rel="noopener noreferrer"></a>
+          </p>
+        </div>
+      </section>
+
+      <!-- Live On-Chain Activity Feed -->
+      <section class="card" aria-labelledby="feedHeading">
+        <div class="card-header">
+          <h2 id="feedHeading">3. Live On-Chain Transparency Feed</h2>
+          <span id="feedBlockInfo" class="badge badge-muted">From deployment block</span>
+        </div>
+        <p class="section-desc">
+          Public audit log of all <code>Donated</code> and <code>Disbursed</code> events emitted by the smart contract.
+        </p>
+
+        <div id="eventsFeed" class="events-feed">
+          <div class="skeleton-event" aria-hidden="true">
+            <div class="skeleton-line skeleton-wide"></div>
+            <div class="skeleton-line skeleton-short"></div>
+          </div>
+          <div class="skeleton-event" aria-hidden="true">
+            <div class="skeleton-line skeleton-wide"></div>
+            <div class="skeleton-line skeleton-short"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>
+          <strong>ZakatAI MVP</strong> — Built for BASECAMP at GIKI (Avalanche Track: Social Impact + AI &amp; Blockchain).
+        </p>
+        <p class="disclaimer">
+          Demo data only, not affiliated with any organization. Runs on Avalanche Fuji Testnet with zero real monetary value.
+        </p>
+      </div>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>

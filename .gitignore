@@ -1,0 +1,22 @@
+# Environment variables (NEVER commit your private key or API keys!)
+.env
+
+# Node.js dependencies
+node_modules/
+
+# Hardhat build outputs and cache
+cache/
+artifacts/
+typechain-types/
+coverage/
+coverage.json
+
+# Python virtual environment and cache
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# OS / editor files
+.DS_Store
+Thumbs.db
